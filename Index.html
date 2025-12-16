@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <title>Hotel Booking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    }
+
+    h1 { margin-top: 0 }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+      gap: 16px;
+    }
+
+    label { font-weight: 600; font-size: 14px }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover { opacity: .9 }
+
+    .price {
+      font-size: 22px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    .success {
+      background: #dcfce7;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h1>จองห้องพัก</h1>
+
+    <form id="bookingForm" class="grid">
+      <div>
+        <label>ชื่อผู้จอง</label>
+        <input name="name" required />
+      </div>
+
+      <div>
+        <label>เบอร์โทร</label>
+        <input name="phone" required />
+      </div>
+
+      <div>
+        <label>ประเภทห้อง</label>
+        <select name="room" id="room">
+          <option value="Standard" data-price="1200">Standard</option>
+          <option value="Deluxe" data-price="1800">Deluxe</option>
+          <option value="Suite" data-price="2500">Suite</option>
+        </select>
+      </div>
+
+      <div>
+        <label>เช็คอิน</label>
+        <input type="date" name="checkin" required />
+      </div>
+
+      <div>
+        <label>เช็คเอาท์</label>
+        <input type="date" name="checkout" required />
+      </div>
+
+      <div>
+        <label>ราคารวม</label>
+        <div class="price" id="price">0 บาท</div>
+      </div>
+
+      <div style="grid-column: 1/-1">
+        <button>ยืนยันการจอง</button>
+      </div>
+    </form>
+
+    <div class="success" id="success"></div>
+  </div>
+</div>
+
+<script>
+const room = document.getElementById("room");
+const priceEl = document.getElementById("price");
+
+function calcPrice() {
+  const price = room.options[room.selectedIndex].dataset.price;
+  priceEl.textContent = price + " บาท / คืน";
+}
+
+room.onchange = calcPrice;
+calcPrice();
+
+const form = document.getElementById("bookingForm");
+form.onsubmit = async e => {
+  e.preventDefault();
+
+  const data = Object.fromEntries(new FormData(form));
+
+  const res = await fetch("https://steep-shadow-1703.pakinsaelim28.workers.dev/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  const text = await res.text();
+  document.getElementById("success").style.display = "block";
+  document.getElementById("success").textContent = text;
+  form.reset();
+};
+</script>
+
+</body>
+</html>
